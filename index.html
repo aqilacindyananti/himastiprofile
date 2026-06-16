@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIMASTI: The Digital Journey</title>
+    
+    <!-- Fonts: Rajdhani for UI/Tech feel, Inter for readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1B2540',
+                        secondary: '#4C5876',
+                        accent: '#C8CDD3',
+                        textMain: '#FFFFFF',
+                        darkPanel: 'rgba(27, 37, 64, 0.7)'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        game: ['Rajdhani', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary: #1B2540;
+            --secondary: #4C5876;
+            --accent: #C8CDD3;
+        }
+
+        body {
+            background-color: #0b0f19; /* Darker than primary for depth */
+            color: #FFFFFF;
+            overflow-x: hidden;
+            /* Hide default cursor on desktop */
+            cursor: none; 
+        }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        #custom-cursor.hovering {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(200, 205, 211, 0.2);
+        }
+
+        /* Fixed Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Game UI Components */
+        .game-panel {
+            background: linear-gradient(135deg, rgba(27, 37, 64, 0.8) 0%, rgba(11, 15, 25, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(76, 88, 118, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Decorative UI corners */
+        .game-panel::before, .game-panel::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--accent);
+            opacity: 0.5;
+        }
+        .game-panel::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+        .game-panel::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+        .game-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 32px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            background: transparent;
+            border: 1px solid var(--secondary);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: none; /* Let custom cursor handle it */
+        }
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200, 205, 211, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .game-btn:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(200, 205, 211, 0.3);
+            text-shadow: 0 0 8px rgba(255,255,255,0.8);
+        }
+        .game-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Chapter Title Styling */
+        .chapter-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.875rem;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .chapter-title::before {
+            content: '';
+            height: 1px;
+            width: 40px;
+            background-color: var(--accent);
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Timeline Styles */
+        .timeline-line {
+            width: 2px;
+            background: rgba(76, 88, 118, 0.3);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 100%;
+        }
+        .timeline-progress {
+            width: 100%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            height: 0%;
+            transition: height 0.1s linear;
+        }
+        @media (max-width: 768px) {
+            .timeline-line { left: 20px; }
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--primary); }
+        ::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Opening Screen Transition */
+        #opening-screen {
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+        .body-locked { overflow: hidden; }
+
+        /* Modals */
+        .modal-overlay {
+            background: rgba(11, 15, 25, 0.9);
+            backdrop-filter: blur(8px);
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="body-locked antialiased selection:bg-secondary selection:text-white">
+
+    <!-- Background Particle Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" class="hidden md:block"></div>
+
+    <!-- Audio Control (Visual only for immersive feel) -->
+    <button id="audio-toggle" class="fixed top-6 right-6 z-50 text-accent hover:text-white transition-colors custom-hover">
+        <i class="fas fa-volume-up text-xl"></i>
+    </button>
+
+    <!-- OPENING SCREEN -->
+    <div id="opening-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0b0f19]">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/40 via-[#0b0f19] to-[#0b0f19]"></div>
+        
+        <div class="relative z-10 flex flex-col items-center text-center px-4">
+            <!-- Simulated Logo shape for placeholder -->
+            <div class="w-24 h-24 mb-8 relative flex items-center justify-center">
+                <div class="absolute inset-0 border-t-2 border-l-2 border-accent rotate-45"></div>
+                <div class="absolute inset-0 border-b-2 border-r-2 border-secondary -rotate-45"></div>
+                <i class="fas fa-network-wired text-4xl text-accent"></i>
+            </div>
+            
+            <h1 class="font-game text-5xl md:text-7xl font-bold tracking-[0.2em] mb-2 text-transparent bg-clip-text bg-gradient-to-r from-accent via-white to-accent">HIMASTI</h1>
+            <p class="font-game text-secondary tracking-[0.3em] text-sm md:text-base mb-12">THE DIGITAL JOURNEY</p>
+            
+            <button id="btn-enter" class="game-btn custom-hover">
+                <span class="mr-3">Enter The Journey</span>
+                <i class="fas fa-chevron-right text-sm"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content" class="opacity-0 transition-opacity duration-1000 ease-in">
+
+        <!-- CHAPTER 01 — THE BEGINNING -->
+        <section id="chapter-01" class="relative min-h-screen flex items-center justify-center px-4 md:px-20 overflow-hidden pt-20 pb-10">
+            <!-- Background Image with Overlay -->
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Kabinet HIMASTI" class="w-full h-full object-cover object-center opacity-40">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/70 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f19] via-transparent to-[#0b0f19]"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl flex flex-col items-center md:items-start text-center md:text-left mt-20">
+                <div class="chapter-title reveal">CHAPTER 01 // THE BEGINNING</div>
+                
+                <div class="reveal delay-100 mb-4">
+                    <span class="inline-block py-1 px-3 border border-secondary text-xs font-game tracking-widest text-accent mb-4 bg-primary/50 backdrop-blur-sm">HIMASTI 2025/2026</span>
+                </div>
+                
+                <h2 class="text-4xl md:text-6xl lg:text-7xl font-game font-bold leading-tight mb-6 reveal delay-200">
+                    KABINET <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-white">NEXUS PRIME</span>
+                </h2>
+                
+                <p class="text-lg md:text-xl text-accent/80 font-light italic border-l-4 border-secondary pl-4 mb-8 max-w-2xl reveal delay-300">
+                    "Setiap perjalanan dimulai dari sebuah langkah, setiap langkah menciptakan cerita."
+                </p>
+                
+                <p class="text-base md:text-lg text-gray-300 mb-10 max-w-2xl leading-relaxed reveal delay-400">
+                    Selamat datang di perjalanan HIMASTI, tempat mahasiswa Sistem Informasi berkembang, berkolaborasi, dan menciptakan kontribusi nyata melalui teknologi.
+                </p>
+                
+                <a href="#chapter-02" class="game-btn reveal delay-500 custom-hover">
+                    Start The Journey
+                </a>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center opacity-50 animate-bounce">
+                <span class="font-game text-xs tracking-widest mb-2">SCROLL</span>
+                <i class="fas fa-arrow-down text-sm"></i>
+            </div>
+        </section>
+
+        <!-- CHAPTER 02 — OUR LEGACY -->
+        <section id="chapter-02" class="py-24 px-4 md:px-20 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="chapter-title reveal">CHAPTER 02 // OUR LEGACY</div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mt-12">
+                    <!-- Left: Images -->
+                    <div class="relative reveal">
+                        <div class="game-panel p-2 transform -rotate-2">
+                            <img src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Kegiatan HIMASTI" class="w-full h-auto filter grayscale hover:grayscale-0 transition-all duration-500">
+                        </div>
+                        <div class="absolute -bottom-6 -right-6 game-panel p-2 w-2/3 transform rotate-3">
+                            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Kolaborasi" class="w-full h-auto filter grayscale hover:grayscale-0 transition-all duration-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Text & Stats -->
+                    <div class="reveal delay-200 mt-10 lg:mt-0">
+                        <h3 class="text-3xl font-game font-bold mb-6">Membangun Ekosistem Digital</h3>
+                        <p class="text-gray-300 mb-8 leading-relaxed text-justify">
+                            HIMASTI (Himpunan Mahasiswa Sistem Informasi) adalah wadah bagi para mahasiswa untuk mengeksplorasi potensi, mengembangkan hard skill maupun soft skill, serta membangun relasi di dunia teknologi informasi. Kami percaya bahwa kolaborasi adalah kunci untuk menciptakan inovasi yang berdampak.
+                        </p>
+                        
+                        <!-- Achievement Counters -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="game-panel p-4 flex flex-col border-l-4 border-accent">
+                                <i class="fas fa-users text-2xl text-secondary mb-2"></i>
+                                <span class="text-3xl font-game font-bold text-white counter" data-target="150">0</span>
+                                <span class="text-xs tracking-wider text-accent uppercase">Members Joined</span>
+                            </div>
+                            <div class="game-panel p-4 flex flex-col border-l-4 border-accent">
+                                <i class="fas fa-map-marked-alt text-2xl text-secondary mb-2"></i>
+                                <span class="text-3xl font-game font-bold text-white counter" data-target="15">0</span>
+                                <span class="text-xs tracking-wider text-accent uppercase">Quests Completed</span>
+                            </div>
+                            <div class="game-panel p-4 flex flex-col border-l-4 border-accent">
+                                <i class="fas fa-trophy text-2xl text-secondary mb-2"></i>
+                                <span class="text-3xl font-game font-bold text-white counter" data-target="20">0</span>
+                                <span class="text-xs tracking-wider text-accent uppercase">Events Finished</span>
+                            </div>
+                            <div class="game-panel p-4 flex flex-col border-l-4 border-accent">
+                                <i class="fas fa-handshake text-2xl text-secondary mb-2"></i>
+                                <span class="text-3xl font-game font-bold text-white counter" data-target="10">0</span>
+                                <span class="text-xs tracking-wider text-accent uppercase">Alliances Created</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 03 — THE CORE MISSION -->
+        <section id="chapter-03" class="py-24 px-4 md:px-20 relative bg-primary/10">
+            <div class="max-w-7xl mx-auto">
+                <div class="chapter-title reveal">CHAPTER 03 // MISSION BRIEFING</div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
+                    <!-- Vision Panel -->
+                    <div class="lg:col-span-1 reveal">
+                        <div class="game-panel h-full p-8 relative">
+                            <div class="absolute top-0 right-0 p-4 opacity-20">
+                                <i class="fas fa-eye text-6xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-game text-accent tracking-widest mb-6 border-b border-secondary pb-2">THE VISION</h3>
+                            <p class="text-lg leading-relaxed text-gray-200">
+                                Menjadikan HIMASTI sebagai poros utama pengembangan kualitas mahasiswa Sistem Informasi yang adaptif, inovatif, dan berdaya saing global di era digital, dengan berlandaskan semangat kolaborasi dan integritas.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Mission List -->
+                    <div class="lg:col-span-2 reveal delay-200">
+                        <div class="game-panel p-8">
+                            <h3 class="text-2xl font-game text-accent tracking-widest mb-6 border-b border-secondary pb-2">MISSION LIST</h3>
+                            
+                            <div class="space-y-6">
+                                <div class="flex items-start gap-4 group">
+                                    <div class="mt-1 flex-shrink-0 w-8 h-8 rounded bg-primary border border-secondary flex items-center justify-center text-xs font-game text-accent group-hover:bg-accent group-hover:text-primary transition-colors">01</div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Establish Environment</h4>
+                                        <p class="text-gray-400 text-sm">Membangun lingkungan organisasi yang aktif, kekeluargaan, dan suportif bagi seluruh anggota.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 group">
+                                    <div class="mt-1 flex-shrink-0 w-8 h-8 rounded bg-primary border border-secondary flex items-center justify-center text-xs font-game text-accent group-hover:bg-accent group-hover:text-primary transition-colors">02</div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Upgrade Potential</h4>
+                                        <p class="text-gray-400 text-sm">Mengembangkan potensi mahasiswa melalui kegiatan akademik maupun non-akademik yang terstruktur.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 group">
+                                    <div class="mt-1 flex-shrink-0 w-8 h-8 rounded bg-primary border border-secondary flex items-center justify-center text-xs font-game text-accent group-hover:bg-accent group-hover:text-primary transition-colors">03</div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Create Innovation</h4>
+                                        <p class="text-gray-400 text-sm">Menciptakan ruang untuk berinovasi dan berkarya sesuai dengan perkembangan teknologi terkini.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 group">
+                                    <div class="mt-1 flex-shrink-0 w-8 h-8 rounded bg-primary border border-secondary flex items-center justify-center text-xs font-game text-accent group-hover:bg-accent group-hover:text-primary transition-colors">04</div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Expand Alliance</h4>
+                                        <p class="text-gray-400 text-sm">Membangun relasi serta kolaborasi sinergis dengan berbagai pihak internal maupun eksternal kampus.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 04 — THE COMMANDERS -->
+        <section id="chapter-04" class="py-24 px-4 md:px-20 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex justify-between items-end mb-12 reveal">
+                    <div>
+                        <div class="chapter-title">CHAPTER 04 // THE COMMANDERS</div>
+                        <h2 class="text-4xl font-game font-bold text-white">MEET THE COMMANDERS</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Leader -->
+                    <div class="lg:col-span-2 lg:row-span-2 reveal cursor-pointer group custom-hover" onclick="openModal('cmd-leader')">
+                        <div class="game-panel h-full relative overflow-hidden group-hover:border-accent transition-colors duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/50 to-transparent z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Ketua HIMASTI" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 filter grayscale group-hover:grayscale-0">
+                            
+                            <div class="absolute bottom-0 left-0 p-8 z-20 w-full">
+                                <div class="inline-block bg-accent text-primary font-game text-xs font-bold px-2 py-1 mb-2 tracking-widest uppercase">Leader</div>
+                                <h3 class="text-3xl font-game font-bold text-white mb-1">Budi Santoso</h3>
+                                <p class="text-accent/80 text-sm flex items-center justify-between w-full">
+                                    <span>Ketua HIMASTI</span>
+                                    <i class="fas fa-expand text-white opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vice -->
+                    <div class="reveal delay-100 cursor-pointer group custom-hover" onclick="openModal('cmd-vice')">
+                        <div class="game-panel h-64 relative overflow-hidden group-hover:border-accent transition-colors">
+                            <div class="absolute inset-0 bg-gradient-to-t from-primary via-transparent to-transparent z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Wakil Ketua" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-transform duration-500">
+                            <div class="absolute bottom-0 left-0 p-4 z-20">
+                                <h3 class="text-xl font-game font-bold text-white">Siti Aminah</h3>
+                                <p class="text-accent text-xs">Wakil Ketua</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secretary -->
+                    <div class="reveal delay-200 cursor-pointer group custom-hover" onclick="openModal('cmd-sec')">
+                        <div class="game-panel h-64 relative overflow-hidden group-hover:border-accent transition-colors">
+                            <div class="absolute inset-0 bg-gradient-to-t from-primary via-transparent to-transparent z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Sekretaris" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-transform duration-500">
+                            <div class="absolute bottom-0 left-0 p-4 z-20">
+                                <h3 class="text-xl font-game font-bold text-white">Nadia Larasati</h3>
+                                <p class="text-accent text-xs">Sekretaris</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Treasurer -->
+                    <div class="reveal delay-300 cursor-pointer group custom-hover" onclick="openModal('cmd-tres')">
+                        <div class="game-panel h-64 relative overflow-hidden group-hover:border-accent transition-colors">
+                            <div class="absolute inset-0 bg-gradient-to-t from-primary via-transparent to-transparent z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Bendahara" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-transform duration-500">
+                            <div class="absolute bottom-0 left-0 p-4 z-20">
+                                <h3 class="text-xl font-game font-bold text-white">Dimas Pratama</h3>
+                                <p class="text-accent text-xs">Bendahara</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 05 — THE GUILDS -->
+        <section id="chapter-05" class="py-24 px-4 md:px-20 relative bg-primary/5">
+            <div class="max-w-7xl mx-auto">
+                <div class="chapter-title reveal text-center justify-center mb-16">
+                    <span class="w-10 h-px bg-accent"></span>
+                    CHAPTER 05 // THE GUILDS
+                    <span class="w-10 h-px bg-accent"></span>
+                </div>
+
+                <!-- Division 1 (Image Left) -->
+                <div class="flex flex-col md:flex-row gap-8 mb-20 items-center reveal">
+                    <div class="w-full md:w-1/2 relative">
+                        <div class="absolute -inset-2 bg-gradient-to-r from-secondary to-transparent opacity-20 blur-lg"></div>
+                        <div class="game-panel p-2">
+                            <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Divisi Pendidikan" class="w-full h-64 object-cover filter brightness-75">
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 md:pl-8">
+                        <h3 class="text-3xl font-game font-bold text-white mb-2">Pendidikan & Keilmuan</h3>
+                        <p class="text-sm text-accent uppercase tracking-widest mb-4"><i class="fas fa-brain mr-2"></i> Role: Scholars</p>
+                        <p class="text-gray-300 mb-6">Bertanggung jawab dalam memfasilitasi mahasiswa dalam bidang akademik, mengadakan kelompok belajar, workshop IT, dan mempersiapkan mahasiswa menghadapi kompetisi.</p>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs border border-secondary px-2 py-1"><i class="fas fa-users mr-1"></i> 12 Members</span>
+                            <button class="game-btn text-sm py-2 px-6" onclick="openGuildModal('Pendidikan')">Enter Division</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Division 2 (Image Right) -->
+                <div class="flex flex-col md:flex-row-reverse gap-8 mb-20 items-center reveal">
+                    <div class="w-full md:w-1/2 relative">
+                        <div class="absolute -inset-2 bg-gradient-to-l from-secondary to-transparent opacity-20 blur-lg"></div>
+                        <div class="game-panel p-2">
+                            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Divisi Humas" class="w-full h-64 object-cover filter brightness-75">
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 md:pr-8 text-left md:text-right">
+                        <h3 class="text-3xl font-game font-bold text-white mb-2">Hubungan Masyarakat</h3>
+                        <p class="text-sm text-accent uppercase tracking-widest mb-4"><i class="fas fa-satellite-dish mr-2 md:ml-2"></i> Role: Connectors</p>
+                        <p class="text-gray-300 mb-6">Garda terdepan informasi HIMASTI. Mengelola sosial media, membangun relasi dengan pihak eksternal, dan menjaga citra organisasi di mata publik.</p>
+                        <div class="flex items-center md:justify-end gap-4">
+                            <span class="text-xs border border-secondary px-2 py-1"><i class="fas fa-users mr-1"></i> 10 Members</span>
+                            <button class="game-btn text-sm py-2 px-6" onclick="openGuildModal('Humas')">Enter Division</button>
+                        </div>
+                    </div>
+                </div>
+                
+                 <!-- Division 3 (Image Left) -->
+                 <div class="flex flex-col md:flex-row gap-8 items-center reveal">
+                    <div class="w-full md:w-1/2 relative">
+                        <div class="absolute -inset-2 bg-gradient-to-r from-secondary to-transparent opacity-20 blur-lg"></div>
+                        <div class="game-panel p-2">
+                            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Divisi PSDM" class="w-full h-64 object-cover filter brightness-75">
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 md:pl-8">
+                        <h3 class="text-3xl font-game font-bold text-white mb-2">PSDM</h3>
+                        <p class="text-sm text-accent uppercase tracking-widest mb-4"><i class="fas fa-user-shield mr-2"></i> Role: Guardians</p>
+                        <p class="text-gray-300 mb-6">Fokus pada Pengembangan Sumber Daya Mahasiswa. Mengadakan kaderisasi, evaluasi kinerja pengurus, dan bounding untuk menjaga semangat kekeluargaan.</p>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs border border-secondary px-2 py-1"><i class="fas fa-users mr-1"></i> 15 Members</span>
+                            <button class="game-btn text-sm py-2 px-6" onclick="openGuildModal('PSDM')">Enter Division</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 06 — JOURNEY LOG -->
+        <section id="chapter-06" class="py-24 px-4 relative overflow-hidden">
+            <div class="max-w-5xl mx-auto relative">
+                <div class="chapter-title reveal text-center justify-center mb-16">
+                    <span class="w-10 h-px bg-accent"></span>
+                    CHAPTER 06 // JOURNEY LOG
+                    <span class="w-10 h-px bg-accent"></span>
+                </div>
+
+                <!-- Timeline Container -->
+                <div class="relative py-10" id="timeline-container">
+                    <!-- Vertical Line -->
+                    <div class="timeline-line hidden md:block">
+                        <div class="timeline-progress" id="timeline-progress"></div>
+                    </div>
+
+                    <!-- Timeline Item 1 -->
+                    <div class="relative flex md:justify-end mb-16 reveal timeline-item w-full md:w-1/2 md:ml-auto md:pl-10">
+                        <div class="absolute left-[20px] md:-left-3 top-5 w-6 h-6 bg-[#0b0f19] border-2 border-secondary rounded-full z-10 flex items-center justify-center">
+                            <div class="w-2 h-2 bg-accent rounded-full hidden timeline-dot"></div>
+                        </div>
+                        <div class="game-panel p-6 w-full ml-12 md:ml-0">
+                            <div class="text-accent text-sm font-game mb-1">MARCH 2025</div>
+                            <h4 class="text-xl font-bold mb-3 text-white">Open Recruitment</h4>
+                            <div class="h-32 mb-4 overflow-hidden border border-secondary/50">
+                                <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Oprec" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-sm text-gray-400">Pencarian anggota baru untuk bergabung dalam kabinet Nexus Prime. Proses seleksi meliputi administrasi dan wawancara.</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 2 -->
+                    <div class="relative flex md:justify-start mb-16 reveal timeline-item w-full md:w-1/2 md:pr-10">
+                        <div class="absolute left-[20px] md:-right-3 top-5 w-6 h-6 bg-[#0b0f19] border-2 border-secondary rounded-full z-10 flex items-center justify-center">
+                            <div class="w-2 h-2 bg-accent rounded-full hidden timeline-dot"></div>
+                        </div>
+                        <div class="game-panel p-6 w-full ml-12 md:ml-0 text-left md:text-right">
+                            <div class="text-accent text-sm font-game mb-1">MAY 2025</div>
+                            <h4 class="text-xl font-bold mb-3 text-white">Upgrading Pengurus</h4>
+                            <div class="h-32 mb-4 overflow-hidden border border-secondary/50">
+                                <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Upgrading" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-sm text-gray-400">Kegiatan peningkatan kapasitas dan bounding bagi seluruh pengurus HIMASTI agar siap menjalankan program kerja.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 3 -->
+                    <div class="relative flex md:justify-end mb-16 reveal timeline-item w-full md:w-1/2 md:ml-auto md:pl-10">
+                        <div class="absolute left-[20px] md:-left-3 top-5 w-6 h-6 bg-[#0b0f19] border-2 border-secondary rounded-full z-10 flex items-center justify-center">
+                            <div class="w-2 h-2 bg-accent rounded-full hidden timeline-dot"></div>
+                        </div>
+                        <div class="game-panel p-6 w-full ml-12 md:ml-0">
+                            <div class="text-accent text-sm font-game mb-1">JULY 2025</div>
+                            <h4 class="text-xl font-bold mb-3 text-white">IT Festival</h4>
+                            <div class="h-32 mb-4 overflow-hidden border border-secondary/50">
+                                <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="IT Fest" class="w-full h-full object-cover">
+                            </div>
+                            <p class="text-sm text-gray-400">Acara puncak HIMASTI yang terdiri dari seminar nasional, perlombaan e-sport, dan kompetisi web design.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 07 — QUEST ARCHIVE -->
+        <section id="chapter-07" class="py-24 px-4 md:px-20 relative bg-primary/10">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex justify-between items-end mb-12 reveal">
+                    <div>
+                        <div class="chapter-title">CHAPTER 07 // QUEST ARCHIVE</div>
+                        <h2 class="text-4xl font-game font-bold text-white">COMPLETED QUESTS</h2>
+                    </div>
+                    <button class="hidden md:flex text-accent hover:text-white transition-colors items-center text-sm font-game tracking-widest custom-hover">
+                        VIEW FULL ARCHIVE <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+                <div class="flex overflow-x-auto pb-8 gap-6 snap-x snap-mandatory hide-scrollbar">
+                    
+                    <!-- Quest 1 -->
+                    <div class="min-w-[300px] md:min-w-[400px] snap-center reveal">
+                        <div class="game-panel h-full flex flex-col">
+                            <div class="relative h-48">
+                                <img src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="UI UX" class="w-full h-full object-cover">
+                                <div class="absolute top-2 right-2 bg-green-900/80 text-green-400 border border-green-500 text-xs px-2 py-1 font-game flex items-center">
+                                    <i class="fas fa-check mr-1"></i> COMPLETED
+                                </div>
+                            </div>
+                            <div class="p-6 flex-grow flex flex-col justify-between">
+                                <div>
+                                    <h4 class="text-xl font-bold mb-2">Workshop UI/UX Design</h4>
+                                    <p class="text-sm text-gray-400 mb-4 line-clamp-3">Membantu mahasiswa mengembangkan kemampuan desain antarmuka modern dengan mengundang praktisi industri.</p>
+                                </div>
+                                <div class="flex gap-2 mt-4 border-t border-secondary pt-4">
+                                    <div class="w-10 h-10 bg-primary border border-secondary p-1"><img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover"></div>
+                                    <div class="w-10 h-10 bg-primary border border-secondary p-1"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover"></div>
+                                    <div class="w-10 h-10 bg-primary border border-secondary flex items-center justify-center text-xs text-accent">+3</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quest 2 -->
+                    <div class="min-w-[300px] md:min-w-[400px] snap-center reveal delay-100">
+                        <div class="game-panel h-full flex flex-col">
+                            <div class="relative h-48">
+                                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Studi Banding" class="w-full h-full object-cover filter grayscale">
+                                <div class="absolute top-2 right-2 bg-green-900/80 text-green-400 border border-green-500 text-xs px-2 py-1 font-game flex items-center">
+                                    <i class="fas fa-check mr-1"></i> COMPLETED
+                                </div>
+                            </div>
+                            <div class="p-6 flex-grow flex flex-col justify-between">
+                                <div>
+                                    <h4 class="text-xl font-bold mb-2">Studi Banding Eksternal</h4>
+                                    <p class="text-sm text-gray-400 mb-4 line-clamp-3">Bertukar pikiran dan program kerja dengan Himpunan Mahasiswa Sistem Informasi Universitas lain.</p>
+                                </div>
+                                <div class="flex gap-2 mt-4 border-t border-secondary pt-4">
+                                    <div class="w-10 h-10 bg-primary border border-secondary p-1"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover"></div>
+                                    <div class="w-10 h-10 bg-primary border border-secondary flex items-center justify-center text-xs text-accent">+5</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 08 — EVENT CALENDAR -->
+        <section id="chapter-08" class="py-24 px-4 md:px-20 relative">
+            <div class="max-w-4xl mx-auto">
+                <div class="chapter-title reveal text-center justify-center mb-16">
+                    <span class="w-10 h-px bg-accent"></span>
+                    CHAPTER 08 // EVENT SCHEDULE
+                    <span class="w-10 h-px bg-accent"></span>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex justify-center gap-4 mb-10 reveal">
+                    <button class="event-filter active text-xs md:text-sm font-game px-4 py-2 border border-accent bg-accent/20 text-white transition-colors" data-filter="all">ALL EVENTS</button>
+                    <button class="event-filter text-xs md:text-sm font-game px-4 py-2 border border-secondary text-gray-400 hover:text-white transition-colors" data-filter="upcoming">UPCOMING</button>
+                    <button class="event-filter text-xs md:text-sm font-game px-4 py-2 border border-secondary text-gray-400 hover:text-white transition-colors" data-filter="completed">COMPLETED</button>
+                </div>
+
+                <!-- Event List -->
+                <div class="space-y-4 reveal delay-100" id="event-list">
+                    <!-- Event 1 -->
+                    <div class="game-panel p-4 flex flex-col md:flex-row items-center justify-between event-item" data-status="upcoming">
+                        <div class="flex items-center gap-6 w-full md:w-auto mb-4 md:mb-0">
+                            <div class="text-center min-w-[60px]">
+                                <div class="text-accent text-sm font-game">OCT</div>
+                                <div class="text-3xl font-bold font-game">15</div>
+                            </div>
+                            <div class="w-px h-12 bg-secondary hidden md:block"></div>
+                            <div>
+                                <h4 class="text-lg font-bold">Tech Talk: AI in Business</h4>
+                                <p class="text-xs text-gray-400">Divisi Pendidikan • Online via Zoom</p>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-auto text-right">
+                            <span class="inline-block px-3 py-1 border border-blue-500 text-blue-400 text-xs font-game bg-blue-900/30">UPCOMING</span>
+                        </div>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="game-panel p-4 flex flex-col md:flex-row items-center justify-between event-item opacity-60" data-status="completed">
+                        <div class="flex items-center gap-6 w-full md:w-auto mb-4 md:mb-0">
+                            <div class="text-center min-w-[60px] text-gray-500">
+                                <div class="text-sm font-game">SEP</div>
+                                <div class="text-3xl font-bold font-game">02</div>
+                            </div>
+                            <div class="w-px h-12 bg-secondary hidden md:block"></div>
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-300">Latihan Dasar Kepemimpinan</h4>
+                                <p class="text-xs text-gray-500">Divisi PSDM • Villa Bogor</p>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-auto text-right">
+                            <span class="inline-block px-3 py-1 border border-gray-500 text-gray-400 text-xs font-game bg-gray-900/30">COMPLETED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 09 — FORM AN ALLIANCE -->
+        <section id="chapter-09" class="py-24 px-4 md:px-20 relative bg-primary/20 border-y border-secondary/30">
+            <div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-16">
+                <div class="lg:w-5/12 reveal">
+                    <div class="chapter-title mb-6">CHAPTER 09 // DIPLOMACY</div>
+                    <h2 class="text-4xl md:text-5xl font-game font-bold text-white mb-6">FORM AN <span class="text-accent">ALLIANCE</span></h2>
+                    <p class="text-gray-300 leading-relaxed mb-8">
+                        HIMASTI membuka kesempatan untuk berkolaborasi dengan organisasi, komunitas, maupun perusahaan dalam menciptakan perjalanan dan dampak yang lebih besar di ranah teknologi dan sistem informasi.
+                    </p>
+                    <div class="flex items-center gap-4 text-sm text-gray-400">
+                        <i class="fas fa-shield-alt text-2xl text-secondary"></i>
+                        <p>Kirimkan proposal atau permintaan kerja sama melalui terminal disamping.</p>
+                    </div>
+                </div>
+
+                <div class="lg:w-7/12 reveal delay-200">
+                    <form class="game-panel p-8" onsubmit="event.preventDefault(); showFormSuccess();">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-xs font-game tracking-widest text-accent mb-2">ORGANIZATION NAME</label>
+                                <input type="text" required class="w-full bg-[#0b0f19]/80 border border-secondary text-white p-3 focus:outline-none focus:border-accent transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-game tracking-widest text-accent mb-2">REPRESENTATIVE NAME</label>
+                                <input type="text" required class="w-full bg-[#0b0f19]/80 border border-secondary text-white p-3 focus:outline-none focus:border-accent transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-game tracking-widest text-accent mb-2">EMAIL ADDRESS</label>
+                                <input type="email" required class="w-full bg-[#0b0f19]/80 border border-secondary text-white p-3 focus:outline-none focus:border-accent transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-game tracking-widest text-accent mb-2">WHATSAPP NUMBER</label>
+                                <input type="tel" required class="w-full bg-[#0b0f19]/80 border border-secondary text-white p-3 focus:outline-none focus:border-accent transition-colors">
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-xs font-game tracking-widest text-accent mb-2">COLLABORATION TYPE</label>
+                            <select class="w-full bg-[#0b0f19]/80 border border-secondary text-white p-3 focus:outline-none focus:border-accent transition-colors appearance-none">
+                                <option>Media Partner</option>
+                                <option>Sponsorship</option>
+                                <option>Studi Banding</option>
+                                <option>Speaker/Trainer</option>
+                                <option>Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="mb-8">
+                            <label class="block text-xs font-game tracking-widest text-accent mb-2">MESSAGE / DETAILS</label>
+                            <textarea rows="4" required class="w-full bg-[#0b0f19]/80 border border-secondary text-white p-3 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="game-btn w-full">Send Alliance Request</button>
+                        
+                        <div id="form-success" class="hidden mt-4 text-center text-green-400 text-sm font-game">
+                            <i class="fas fa-check-circle mr-2"></i> Request Transmitted Successfully.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 10 — COMMUNICATION PORTAL -->
+        <section id="chapter-10" class="py-24 px-4 md:px-20 relative">
+            <div class="max-w-5xl mx-auto text-center">
+                <div class="chapter-title justify-center mb-12 reveal">CHAPTER 10 // COMM PORTAL</div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Leader Contact -->
+                    <div class="game-panel p-6 flex flex-col items-center reveal custom-hover group cursor-pointer">
+                        <div class="w-16 h-16 rounded-full bg-primary border-2 border-secondary flex items-center justify-center text-2xl mb-4 group-hover:border-accent transition-colors">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <h4 class="text-lg font-bold font-game">LEADER CONTACT</h4>
+                        <p class="text-xs text-accent mb-4">Budi Santoso</p>
+                        <div class="flex gap-4">
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-whatsapp text-xl"></i></a>
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fas fa-envelope text-xl"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- PR Contact -->
+                    <div class="game-panel p-6 flex flex-col items-center reveal delay-100 custom-hover group cursor-pointer">
+                        <div class="w-16 h-16 rounded-full bg-primary border-2 border-secondary flex items-center justify-center text-2xl mb-4 group-hover:border-accent transition-colors">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 class="text-lg font-bold font-game">PUBLIC RELATION</h4>
+                        <p class="text-xs text-accent mb-4">Divisi Humas</p>
+                        <div class="flex gap-4">
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-whatsapp text-xl"></i></a>
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fas fa-envelope text-xl"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Official Channels -->
+                    <div class="game-panel p-6 flex flex-col items-center reveal delay-200 custom-hover group cursor-pointer">
+                        <div class="w-16 h-16 rounded-full bg-primary border-2 border-secondary flex items-center justify-center text-2xl mb-4 group-hover:border-accent transition-colors">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <h4 class="text-lg font-bold font-game">OFFICIAL CHANNELS</h4>
+                        <p class="text-xs text-accent mb-4">HIMASTI</p>
+                        <div class="flex gap-4">
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-linkedin text-xl"></i></a>
+                            <a href="#" class="text-gray-400 hover:text-white"><i class="fas fa-at text-xl"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL CHAPTER — THE JOURNEY CONTINUES -->
+        <section class="relative h-screen flex flex-col items-center justify-center text-center overflow-hidden border-t border-secondary/50">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="HIMASTI Footer" class="w-full h-full object-cover opacity-20 filter grayscale">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/80 to-[#0b0f19]"></div>
+            </div>
+
+            <div class="relative z-10 px-4 reveal">
+                <div class="mb-6 flex justify-center">
+                    <i class="fas fa-infinity text-4xl text-secondary"></i>
+                </div>
+                <h2 class="text-5xl md:text-7xl font-game font-bold tracking-widest mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-accent to-white">THE JOURNEY NEVER ENDS</h2>
+                <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-12 italic">
+                    "Setiap pencapaian yang telah diraih adalah awal dari petualangan berikutnya bersama HIMASTI."
+                </p>
+                <button onclick="window.scrollTo(0,0)" class="game-btn custom-hover">
+                    Return to Start
+                </button>
+            </div>
+            
+            <div class="absolute bottom-6 text-xs text-secondary font-game tracking-widest">
+                © 2026 HIMASTI NEXUS PRIME. ALL RIGHTS RESERVED.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS CONTAINER -->
+    <div id="modal-container" class="fixed inset-0 z-[100] flex items-center justify-center hidden">
+        <div class="modal-overlay absolute inset-0 custom-hover cursor-pointer" onclick="closeModal()"></div>
+        
+        <!-- Modal Content Box -->
+        <div id="modal-content" class="game-panel relative z-10 w-11/12 max-w-3xl p-1 md:p-8 transform scale-95 opacity-0 transition-all duration-300">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl z-20 custom-hover"><i class="fas fa-times"></i></button>
+            
+            <!-- Dynamic Content injected here via JS -->
+            <div id="modal-body" class="p-4 md:p-0"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Custom Cursor ---
+        const cursor = document.getElementById('custom-cursor');
+        const hoverables = document.querySelectorAll('.custom-hover, button, a, .game-btn');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        hoverables.forEach(elem => {
+            elem.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            elem.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // --- 2. Background Particle System ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedY = Math.random() * -0.5 - 0.1;
+                this.opacity = Math.random() * 0.5;
+            }
+            update() {
+                this.y += this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(200, 205, 211, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        initParticles();
+        animateParticles();
+
+        // --- 3. Opening Screen Logic ---
+        const btnEnter = document.getElementById('btn-enter');
+        const openingScreen = document.getElementById('opening-screen');
+        const mainContent = document.getElementById('main-content');
+        const body = document.body;
+
+        btnEnter.addEventListener('click', () => {
+            // Visual feedback
+            btnEnter.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                openingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    openingScreen.style.visibility = 'hidden';
+                    mainContent.style.opacity = '1';
+                    body.classList.remove('body-locked');
+                    // Trigger scroll check immediately
+                    checkReveal();
+                }, 1000);
+            }, 200);
+        });
+
+        // --- 4. Scroll Reveal & Animations ---
+        const reveals = document.querySelectorAll('.reveal');
+        
+        function checkReveal() {
+            const windowHeight = window.innerHeight;
+            const revealPoint = 100;
+
+            reveals.forEach(reveal => {
+                const revealTop = reveal.getBoundingClientRect().top;
+                if (revealTop < windowHeight - revealPoint) {
+                    reveal.classList.add('active');
+                    
+                    // Trigger counters if inside this reveal block
+                    const counters = reveal.querySelectorAll('.counter');
+                    counters.forEach(counter => {
+                        if (!counter.classList.contains('counted')) {
+                            startCounter(counter);
+                        }
+                    });
+                }
+            });
+
+            // Timeline line progress
+            const timelineContainer = document.getElementById('timeline-container');
+            const timelineProgress = document.getElementById('timeline-progress');
+            
+            if(timelineContainer && timelineProgress) {
+                const rect = timelineContainer.getBoundingClientRect();
+                const viewHeight = window.innerHeight;
+                
+                // Calculate how far we scrolled past the top of the container
+                if(rect.top < viewHeight / 2 && rect.bottom > 0) {
+                    let scrolled = (viewHeight / 2) - rect.top;
+                    let totalHeight = rect.height;
+                    let percentage = (scrolled / totalHeight) * 100;
+                    
+                    // Clamp between 0 and 100
+                    percentage = Math.max(0, Math.min(100, percentage));
+                    timelineProgress.style.height = `${percentage}%`;
+
+                    // Light up dots
+                    const items = document.querySelectorAll('.timeline-item');
+                    items.forEach(item => {
+                        const itemRect = item.getBoundingClientRect();
+                        const dot = item.querySelector('.timeline-dot');
+                        if(itemRect.top < viewHeight / 2 && dot) {
+                            dot.classList.remove('hidden');
+                        }
+                    });
+                }
+            }
+        }
+
+        window.addEventListener('scroll', checkReveal);
+
+        // --- 5. Number Counters ---
+        function startCounter(counterElement) {
+            counterElement.classList.add('counted');
+            const target = +counterElement.getAttribute('data-target');
+            const duration = 2000; // ms
+            const stepTime = Math.abs(Math.floor(duration / target));
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += 1;
+                counterElement.innerText = current + (target > 50 ? '+' : '');
+                if (current >= target) {
+                    clearInterval(timer);
+                    counterElement.innerText = target + '+';
+                }
+            }, stepTime);
+        }
+
+        // --- 6. Event Filter Logic ---
+        const filterBtns = document.querySelectorAll('.event-filter');
+        const eventItems = document.querySelectorAll('.event-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active state
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-accent/20', 'text-white', 'border-accent');
+                    b.classList.add('border-secondary', 'text-gray-400');
+                });
+                btn.classList.add('active', 'bg-accent/20', 'text-white', 'border-accent');
+                btn.classList.remove('border-secondary', 'text-gray-400');
+
+                const filterValue = btn.getAttribute('data-filter');
+
+                eventItems.forEach(item => {
+                    if (filterValue === 'all' || item.getAttribute('data-status') === filterValue) {
+                        item.style.display = 'flex';
+                        setTimeout(() => item.style.opacity = item.getAttribute('data-status') === 'completed' ? '0.6' : '1', 50);
+                    } else {
+                        item.style.opacity = '0';
+                        setTimeout(() => item.style.display = 'none', 300);
+                    }
+                });
+            });
+        });
+
+        // --- 7. Modal Logic (Commanders & Guilds) ---
+        const modalContainer = document.getElementById('modal-container');
+        const modalContent = document.getElementById('modal-content');
+        const modalBody = document.getElementById('modal-body');
+
+        // Dummy Data for demonstration
+        const commanderData = {
+            'cmd-leader': { name: 'Budi Santoso', role: 'Ketua HIMASTI', img: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800', quote: '"Inovasi bukan hanya tentang teknologi, tapi tentang bagaimana kita menyelesaikan masalah bersama."' },
+            'cmd-vice': { name: 'Siti Aminah', role: 'Wakil Ketua', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800', quote: '"Menjaga keseimbangan antara ambisi dan empati dalam organisasi."' },
+            'cmd-sec': { name: 'Nadia Larasati', role: 'Sekretaris', img: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=800', quote: '"Kerapian administrasi adalah pondasi dari program kerja yang sukses."' },
+            'cmd-tres': { name: 'Dimas Pratama', role: 'Bendahara', img: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=800', quote: '"Transparansi dan alokasi yang tepat untuk hasil yang maksimal."' }
+        };
+
+        function openModal(id) {
+            const data = commanderData[id];
+            if(!data) return;
+
+            modalBody.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-6 items-center md:items-stretch">
+                    <div class="w-full md:w-1/2">
+                        <img src="${data.img}" class="w-full h-64 md:h-full object-cover border border-secondary" alt="${data.name}">
+                    </div>
+                    <div class="w-full md:w-1/2 flex flex-col justify-center text-left py-4">
+                        <div class="text-accent font-game text-sm tracking-widest uppercase mb-1">CHARACTER PROFILE</div>
+                        <h3 class="text-3xl font-bold font-game text-white mb-2">${data.name}</h3>
+                        <p class="text-secondary text-lg mb-6">${data.role}</p>
+                        <div class="bg-[#0b0f19] p-4 border-l-2 border-accent italic text-gray-300 text-sm">
+                            ${data.quote}
+                        </div>
+                        <div class="mt-8 flex gap-4">
+                            <span class="text-xs border border-secondary px-3 py-1 bg-secondary/20">LVL 99</span>
+                            <span class="text-xs border border-secondary px-3 py-1 bg-secondary/20">CORE TEAM</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showModal();
+        }
+
+        function openGuildModal(divName) {
+            modalBody.innerHTML = `
+                <div class="text-center p-6">
+                    <div class="text-accent font-game text-sm tracking-widest uppercase mb-2">GUILD ROSTER</div>
+                    <h3 class="text-3xl font-bold font-game text-white mb-8">Divisi ${divName}</h3>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Dummy Members -->
+                        ${[1,2,3,4].map(i => `
+                            <div class="game-panel p-3 flex flex-col items-center group custom-hover cursor-pointer">
+                                <div class="w-16 h-16 rounded-full bg-primary mb-3 overflow-hidden border border-secondary group-hover:border-accent">
+                                    <img src="https://i.pravatar.cc/150?img=${Math.floor(Math.random() * 70)}" class="w-full h-full object-cover">
+                                </div>
+                                <h4 class="text-sm font-bold text-white">Member 0${i}</h4>
+                                <p class="text-xs text-gray-400">Staff</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            showModal();
+        }
+
+        function showModal() {
+            modalContainer.classList.remove('hidden');
+            // Trigger reflow
+            void modalContainer.offsetWidth;
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+            body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalContainer.classList.add('hidden');
+                body.classList.remove('overflow-hidden');
+            }, 300);
+        }
+
+        // --- 8. Form Submit Simulation ---
+        function showFormSuccess() {
+            const btn = document.querySelector('form button');
+            const msg = document.getElementById('form-success');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> TRANSMITTING...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = 'Send Alliance Request';
+                btn.disabled = false;
+                document.querySelector('form').reset();
+                msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 5000);
+            }, 1500);
+        }
+
+        // --- 9. Audio Toggle UI Logic ---
+        const audioBtn = document.getElementById('audio-toggle');
+        let isMuted = true; // Start visual state as muted/unmuted depending on preference. Let's say it starts "playing" visually.
+        audioBtn.innerHTML = '<i class="fas fa-volume-up text-xl"></i>';
+
+        audioBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            if(isMuted) {
+                audioBtn.innerHTML = '<i class="fas fa-volume-mute text-xl text-gray-500"></i>';
+            } else {
+                audioBtn.innerHTML = '<i class="fas fa-volume-up text-xl"></i>';
+            }
+        });
+
+    </script>
+</body>
+</html>
